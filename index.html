@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Earn Node V4 - Gobinda Roy</title>
+    
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src='//libtl.com/sdk.js' data-zone='10589742' data-sdk='show_10589742'></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root { 
+            --bg: #030305; --text: #ffffff;
+            --cyan: #00f2ff; --purple: #bc13fe; --pink: #ff00ea;
+            --orange: #ff9f00; --green: #00ff88; --blue: #1e90ff;
+            --glass: rgba(255, 255, 255, 0.05); --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); overflow-x: hidden; padding-bottom: 120px; }
+        .container { width: 100%; max-width: 450px; padding: 15px; margin: 0 auto; }
+
+        /* Header */
+        .header {
+            background: rgba(11, 12, 20, 0.8); backdrop-filter: blur(15px);
+            padding: 12px; border-radius: 18px; border: 1px solid #1e1f2a;
+            display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+        }
+        .u-pic-box { 
+            width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(45deg, var(--cyan), var(--purple));
+            display: flex; align-items: center; justify-content: center; font-weight: 800; color: #000; overflow: hidden;
+        }
+        .u-pic-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Balance Card */
+        .main-card {
+            background: linear-gradient(135deg, #090b10, #010101);
+            padding: 30px 20px; border-radius: 25px; text-align: center;
+            border: 2px solid var(--blue); margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(30, 144, 255, 0.2);
+        }
+        .main-card h1 { font-size: 48px; font-weight: 800; color: #fff; }
+
+        /* Grid */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .task-box {
+            background: #0f101a; padding: 22px 10px; border-radius: 20px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; cursor: pointer;
+        }
+        .task-box i { font-size: 24px; margin-bottom: 8px; display: block; }
+        .b-ads { border-color: var(--pink) !important; color: var(--pink); }
+        .b-bonus { border-color: var(--green) !important; color: var(--green); }
+        .b-rank { border-color: var(--orange) !important; color: var(--orange); }
+        .b-share { border-color: var(--purple) !important; color: var(--purple); }
+
+        /* --- DEVELOPER SECTION --- */
+        .dev-container {
+            background: linear-gradient(180deg, #090b10 0%, #010101 100%);
+            border-radius: 25px; padding: 30px 15px; text-align: center; border: 2px solid var(--purple);
+            position: relative; overflow: hidden;
+        }
+        .dev-container::before { content: ''; position: absolute; top:0; left:0; width:100%; height:4px; background: linear-gradient(90deg, var(--cyan), var(--purple)); }
+        
+        .dev-image { width: 95px; height: 95px; border-radius: 50%; border: 3px solid var(--purple); padding: 4px; background: #000; margin-bottom: 15px; }
+        .dev-name { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 5px; }
+        .dev-bio { font-size: 11px; color: var(--cyan); letter-spacing: 1px; line-height: 1.6; margin-bottom: 20px; padding: 0 10px; }
+        
+        .skill-tag { background: rgba(188, 19, 254, 0.12); border: 1px solid rgba(188, 19, 254, 0.3); padding: 5px 12px; border-radius: 20px; font-size: 10px; color: var(--purple); margin: 3px; display: inline-block; font-weight: 600; }
+
+        /* Navigation */
+        .nav-spectrum {
+            position: fixed; bottom: 15px; left: 10px; right: 10px;
+            background: rgba(11, 12, 20, 0.95); backdrop-filter: blur(15px);
+            height: 75px; border-radius: 22px; display: flex; justify-content: space-around;
+            align-items: center; border: 1px solid rgba(255,255,255,0.1); z-index: 1000;
+        }
+        .nav-item { color: #555; text-decoration: none; text-align: center; flex: 1; transition: 0.3s; }
+        .n-home.active i { color: var(--green); }
+        .n-leader.active i { color: var(--orange); }
+        .n-refer.active i { color: var(--cyan); }
+        .n-wallet.active i { color: var(--pink); }
+        .n-history.active i { color: var(--blue); }
+        .n-dev.active i { color: var(--purple); }
+        .nav-item i { font-size: 18px; display: block; margin-bottom: 4px; }
+        .nav-item span { font-size: 8px; font-weight: 700; text-transform: uppercase; color: #fff; }
+
+        /* Pages */
+        .view-page { display: none; animation: slideUp 0.4s ease-out; }
+        .view-page.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .rainbow-btn { width: 100%; padding: 18px; background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink)); color: #fff; border: none; border-radius: 14px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+        .modern-inp { width: 100%; padding: 15px; background: #010101; border: 1px solid #1e1f2a; border-radius: 12px; color: #fff; margin-bottom: 15px; outline: none; }
+
+        #loader { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 9999; flex-direction: column; }
+        .spinner { width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1); border-top-color: var(--purple); border-radius: 50%; animation: spin 1s infinite linear; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <div id="u-char-box" class="u-pic-box">?</div>
+            <div style="flex:1">
+                <h3 id="u-name-display">User</h3>
+                <p id="u-id-display">ID: 000000</p>
+            </div>
+            <div style="text-align:right"><b style="color:var(--orange)">GOLD </b></div>
+        </header>
+
+        <div id="home" class="view-page active">
+            <div class="main-card">
+                <h4 style="font-size:10px; opacity:0.6;">NET BALANCE</h4>
+                <h1 id="balance-pts">0</h1>
+                <p id="balance-tk">0.00 BDT</p>
+            </div>
+            <div class="grid">
+                <div class="task-box b-ads" onclick="startTask()"><i class="fa-solid fa-bolt"></i><span>Ads Task</span></div>
+                <div class="task-box b-bonus" onclick="dailyCheckIn()"><i class="fa-solid fa-calendar-check"></i><span>Daily Bonus</span></div>
+                <div class="task-box b-rank" onclick="navPage('leaderboard', document.getElementById('nav-rank'))"><i class="fa-solid fa-crown"></i><span>Rank</span></div>
+                <div class="task-box b-share" onclick="navPage('refer', document.getElementById('nav-refer'))"><i class="fa-solid fa-user-tag"></i><span>Invite</span></div>
+            </div>
+            <div style="background:var(--glass); padding:15px; border-radius:20px; text-align:center; border:1px solid var(--border)">
+                <p id="notice-text" style="font-size:12px; opacity:0.8;">Welcome! Earn Node V4 is active.</p>
+            </div>
+        </div>
+
+        <div id="leaderboard" class="view-page">
+            <h3 style="text-align:center; color:var(--orange); margin-bottom:20px;">Top Earners</h3>
+            <div id="leader-list"></div>
+        </div>
+
+        <div id="refer" class="view-page">
+            <div class="main-card" style="border-color:var(--cyan)">
+                <h3>Refer & Earn</h3>
+                <div id="qrcode" style="background:#fff; padding:10px; margin:20px auto; display:inline-block; border-radius:12px;"></div>
+                <p id="ref-link" style="font-size:9px; opacity:0.5; word-break:break-all;"></p>
+                <button class="rainbow-btn" onclick="copyRef()">Copy Link</button>
+            </div>
+        </div>
+
+        <div id="wallet" class="view-page">
+            <div style="background:#0f101a; padding:20px; border-radius:25px; border:1px solid var(--pink)">
+                <h3 style="margin-bottom:15px; color:var(--pink)">Cashout</h3>
+                <select id="w-method" class="modern-inp">
+                    <option value="bKash">bKash Personal</option>
+                    <option value="Nagad">Nagad Personal</option>
+                </select>
+                <input type="number" id="w-num" placeholder="Wallet Number" class="modern-inp">
+                <input type="number" id="w-amt" placeholder="Amount (Min 10)" class="modern-inp">
+                <button class="rainbow-btn" onclick="submitWithdraw()">Withdraw</button>
+            </div>
+        </div>
+
+        <div id="history" class="view-page">
+            <h3 style="margin-bottom:20px; color:var(--blue); text-align:center;">History</h3>
+            <div id="payout-list"></div>
+        </div>
+
+        <div id="developer" class="view-page">
+            <div class="dev-container">
+                <img src="https://i.ibb.co/6P0S9N8/image.png" class="dev-image" alt="Gobinda Roy">
+                <h2 class="dev-name">Gobinda Roy</h2>
+                <p class="dev-bio">Professional Developer specialized in Web, Mobile & Mechanical System Simulations.</p>
+                <div style="margin-bottom:15px;">
+                    <span class="skill-tag">App Seller</span>
+                    <span class="skill-tag">UI/UX</span>
+                    <span class="skill-tag">Arduino</span>
+                </div>
+                <button class="rainbow-btn" onclick="tg.openLink('https://t.me/Gobinda_Roy_58')">Contact Me</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="nav-spectrum">
+        <a href="#" class="nav-item n-home active" onclick="navPage('home', this)"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="#" id="nav-rank" class="nav-item n-leader" onclick="navPage('leaderboard', this)"><i class="fa-solid fa-trophy"></i><span>Rank</span></a>
+        <a href="#" id="nav-refer" class="nav-item n-refer" onclick="navPage('refer', this)"><i class="fa-solid fa-users"></i><span>Refer</span></a>
+        <a href="#" class="nav-item n-wallet" onclick="navPage('wallet', this)"><i class="fa-solid fa-wallet"></i><span>Wallet</span></a>
+        <a href="#" class="nav-item n-history" onclick="navPage('history', this)"><i class="fa-solid fa-receipt"></i><span>History</span></a>
+        <a href="#" class="nav-item n-dev" onclick="navPage('developer', this)"><i class="fa-solid fa-code"></i><span>Developer</span></a>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, get, onValue, update, increment, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCtJ6ZGxx-3Ej6YneitMCe7FWzL9hrFdfs",
+            authDomain: "earn-node-v4.firebaseapp.com",
+            projectId: "earn-node-v4",
+            databaseURL: "https://earn-node-v4-default-rtdb.firebaseio.com",
+            storageBucket: "earn-node-v4.firebasestorage.app",
+            messagingSenderId: "65738461944",
+            appId: "1:65738461944:web:7d9977bbb0414d6c76e10d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const nodeID = tg.initDataUnsafe?.user?.id || "585858";
+        const uRef = ref(db, 'users/' + nodeID);
+
+        window.addEventListener('load', () => setTimeout(() => document.getElementById('loader').style.display = 'none', 800));
+
+        onValue(uRef, (s) => {
+            const d = s.val() || { points: 0 };
+            if(!s.exists()) set(uRef, { name: tg.initDataUnsafe?.user?.first_name || "User", points: 5 });
+            window.userPts = d.points;
+            document.getElementById('balance-pts').innerText = d.points;
+            document.getElementById('balance-tk').innerText = "" + (d.points / 100).toFixed(2);
+        });
+
+        window.navPage = (id, el) => {
+            document.querySelectorAll('.view-page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(l => l.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+            if(id === 'leaderboard') loadRank();
+            if(id === 'history') loadHistory();
+        };
+
+        window.startTask = () => {
+            if(typeof show_10589742 === 'function') {
+                show_10589742().then(() => update(uRef, { points: increment(5) }));
+            } else alert("Loading Ads...");
+        };
+
+        window.dailyCheckIn = () => {
+            const last = localStorage.getItem('v4_d');
+            if(last && (Date.now() - last) < 86400000) return alert("Wait 24h!");
+            update(uRef, { points: increment(10) });
+            localStorage.setItem('v4_d', Date.now());
+            alert("10 Pts Bonus!");
+        };
+
+        async function loadRank() {
+            const s = await get(query(ref(db, 'users'), orderByChild('points'), limitToLast(10)));
+            const list = document.getElementById('leader-list');
+            list.innerHTML = "";
+            let arr = [];
+            s.forEach(c => arr.push(c.val()));
+            arr.reverse().forEach((u, i) => {
+                list.innerHTML += `<div style="background:#0f101a; padding:12px; border-radius:15px; margin-bottom:10px; display:flex; align-items:center;"><b>#${i+1}</b><div style="flex:1; margin-left:15px;">${u.name}</div><div style="color:var(--cyan)">${u.points} Pts</div></div>`;
+            });
+        }
+
+        window.submitWithdraw = async () => {
+            const amt = document.getElementById('w-amt').value;
+            const num = document.getElementById('w-num').value;
+            if(amt < 10 || !num) return alert("Min. 10 BDT!");
+            if(window.userPts < (amt * 100)) return alert("Low balance!");
+            const pId = Date.now();
+            await set(ref(db, 'payouts/' + pId), { nodeID, num, amt, type: document.getElementById('w-method').value, status: "Pending", time: new Date().toLocaleTimeString() });
+            await update(uRef, { points: increment(-(amt * 100)) });
+            alert("Requested!");
+        };
+
+        async function loadHistory() {
+            const s = await get(ref(db, 'payouts'));
+            const list = document.getElementById('payout-list');
+            list.innerHTML = "";
+            if(s.exists()){
+                Object.values(s.val()).reverse().forEach(l => {
+                    if(l.nodeID == nodeID) {
+                        list.innerHTML += `<div style="background:#0f101a; padding:12px; border-radius:15px; margin-bottom:10px; display:flex; align-items:center;">
+                            <div style="flex:1"><b>${l.type}</b><br><small>${l.time}</small></div>
+                            <div style="text-align:right">${l.amt}<br><small style="color:var(--cyan)">${l.status}</small></div>
+                        </div>`;
+                    }
+                });
+            }
+        }
+
+        // Updated Bot Link for Referral
+        const botName = "Earn584Node58GBV_bot";
+        const link = `https://t.me/${botName}?start=${nodeID}`;
+        document.getElementById('ref-link').innerText = link;
+        new QRCode(document.getElementById("qrcode"), { text: link, width: 120, height: 120 });
+        window.copyRef = () => { navigator.clipboard.writeText(link); alert("Link Copied!"); };
+        onValue(ref(db, 'admin/notice'), s => document.getElementById('notice-text').innerText = s.val() || "Active");
+    </script>
+</body>
+</html>
